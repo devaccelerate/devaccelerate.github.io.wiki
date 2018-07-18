@@ -21,17 +21,29 @@ using Ejyle.DevAccelerate.Core.Caching;
 using Ejyle.DevAccelerate.Core.Configuration;
 using Ejyle.DevAccelerate.Core.Exceptions;
 using Ejyle.DevAccelerate.Core.Logging;
+using Ejyle.DevAccelerate.Identity.Configuration;
+using Ejyle.DevAccelerate.Mail.Configuration;
+using Ejyle.DevAccelerate.Sms.Configuration;
 ```
 In the **Application_Start** method, write the following code:
 ``` csharp
-/* Create an instance of the DaDefaultConfigurationSource class. This class represents the default application configuration file such as web.config in a web application. */
+/* Create default configuration source (web.config / app.config) */
 var configurationSource = new DaDefaultConfigurationSource();
+
+/* Setup the configuration for DevAccelerate identity */
+DaApplicationContext.SetupConfiguration<DaIdentityConfigurationSection>("daIdentityConfiguration", configurationSource);
+            
 /* Setup the configuration for DevAccelerate caching. */
-DaApplicationContext.SetupConfiguration("daCachingConfiguration", configurationSource);
+DaApplicationContext.SetupConfiguration<DaCachingConfigurationSection>("daCachingConfiguration", configurationSource);
+
+/* Setup the configuration for DevAccelerate Mail and Sms */
+DaMailConfigurationManager.SetConfiguration(configurationSource);
+DaSmsConfigurationManager.SetConfiguration(configurationSource);
+
 /* Setup the configuration for DevAccelerate exception handling. */
-DaApplicationContext.SetupConfiguration("daExceptionHandlingConfiguration", configurationSource);
+DaApplicationContext.SetupConfiguration<DaExceptionHandlingConfigurationSection>("daExceptionHandlingConfiguration", configurationSource);
 /* Setup the configuration for DevAccelerate logging. */
-DaApplicationContext.SetupConfiguration("daLoggingConfiguration", configurationSource);
+DaApplicationContext.SetupConfiguration<DaLoggingConfigurationSection>("daLoggingConfiguration", configurationSource);
 ```
 If you intend to use Microsoft Enterprise Library wrappers for logging and exception handling purposes, you would need to bootstrap the **Microsoft Enterprise Library** in a similar fashion as well. If that is the case, you need to add the following code:
 ``` csharp
@@ -41,10 +53,10 @@ using Microsoft.Practices.EnterpriseLibrary.Data;
 using Microsoft.Practices.EnterpriseLibrary.Logging;
 // ...
 DatabaseFactory.SetDatabaseProviderFactory(new DatabaseProviderFactory());
-var mselConfig = ConfigurationSourceFactory.Create();
-var mselExPolFac = new ExceptionPolicyFactory(mselConfig);
-Logger.SetLogWriter(new LogWriterFactory(mselConfig).Create());
-ExceptionPolicy.SetExceptionManager(mselExPolFac.CreateManager());
+var mselConfigSource = ConfigurationSourceFactory.Create();
+var mselExceptionPolicyFactory = new ExceptionPolicyFactory(mselConfigSource);
+Logger.SetLogWriter(new LogWriterFactory(mselConfigSource).Create());
+ExceptionPolicy.SetExceptionManager(mselExceptionPolicyFactory.CreateManager()); 
 ```
 ### Defining Configuration in the Web.config File
 Before you can write the actual code for caching, logging, and exception handling, you need to define the basic configuration of DevAccelerate.Core in the web.config file. Keep in mind, DevAccelerate especially the Core library is configuration-centric and you need to specify what implementation you want for which functionality. The following is example of how you would do it for caching, logging and exception handling:
@@ -60,5 +72,36 @@ Before you can write the actual code for caching, logging, and exception handlin
     <section name="loggingConfiguration" type="Microsoft.Practices.EnterpriseLibrary.Logging.Configuration.LoggingSettings, Microsoft.Practices.EnterpriseLibrary.Logging, Version=6.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" requirePermission="true" />
     <section name="dataConfiguration" type="Microsoft.Practices.EnterpriseLibrary.Data.Configuration.DatabaseSettings, Microsoft.Practices.EnterpriseLibrary.Data, Version=6.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" requirePermission="true" />    
 </configSections>
+  <daIdentityConfiguration>
+    <twoFactorPolicy isEnabled="false" />
+    <userNamePolicy isEnabled="false" allowOnlyAlphanumericUserNames="true" requireUniqueEmail="true" />
+    <passwordPolicy isEnabled="false" minRequiredLength="6" requireSpecialCharacters="true" requireDigits="true" requireLowerCase="true" requireUpperCase="true" />
+    <userLockoutPolicy isEnabled="true" defaultLockoutTimeSpan="5" userLockoutEnabledByDefault="false" maxFailedAccessAttemptsBeforeLockout="5" />
+  </daIdentityConfiguration>
+  <daMailConfiguration defaultProvider="sendGridProvider" defaultSenderName="My Team" defaultSenderEmail="info@example.com">
+    <providers>
+      <add name="sendGridProvider" type="Ejyle.DevAccelerate.Mail.SendGrid.DaSendGridMailProvider,DevAccelerate.Mail.SendGrid" apiKey="####" />
+    </providers>
+  </daMailConfiguration>
+  <daSmsConfiguration defaultProvider="twilioProvider">
+    <providers>
+      <add name="twilioProvider" type="Ejyle.DevAccelerate.Sms.Twilio.DaTwilioSmsProvider,DevAccelerate.Sms.Twilio" sid="###" from="###" />
+    </providers>
+  </daSmsConfiguration> 
+  <daCachingConfiguration defaultProvider="defaultCacheProvider">
+    <providers>
+      <add name="defaultCacheProvider" type="Ejyle.DevAccelerate.Core.Caching.DaDefaultCacheManager, DevAccelerate.Core" />
+    </providers>
+  </daCachingConfiguration>
+  <daExceptionHandlingConfiguration defaultProvider="defaultExceptionHandler">
+    <providers>
+      <add name="defaultExceptionHandler" type="Ejyle.DevAccelerate.Core.ExceptionHandling.Msel.MselExceptionManager, DevAccelerate.Core.ExceptionHandling.Msel" />
+    </providers>
+  </daExceptionHandlingConfiguration>
+  <daLoggingConfiguration defaultProvider="defaultLogManager">
+    <providers>
+      <add name="defaultLogManager" type="Ejyle.DevAccelerate.Core.Logging.Msel.MselLogManager, DevAccelerate.Core.Logging.Msel" />
+    </providers>
+  </daLoggingConfiguration>  
 ```
 In the above configuration, Microsoft Enterprise Library implementation of logging and exception handling is used. For configuring and using Microsoft Enterprise Library implementation for logging and exception handling, please refer the projects [MSEL Logging for DevAccelerate](https://github.com/devaccelerate/core-logging-msel) and [MSEL Exception Handling for DevAccelerate](https://github.com/devaccelerate/core-exception-handling-msel).
