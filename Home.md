@@ -1,4 +1,4 @@
-# Welcome to DevAccelerate!
+# Introduction to DevAccelerate
 ## What is DevAccelerate?
 **DevAccelerate** is a comprehensive and well-designed development **accelerator** for Microsoft .NET Framework. It is free and open source.
 
