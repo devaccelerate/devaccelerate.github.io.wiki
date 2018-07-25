@@ -1,7 +1,7 @@
 ## Topics
 Basics
-- [Introduction to DevAccelerate](https://github.com/devaccelerate/devaccelerate.github.io/wiki)
+- [Introduction](https://github.com/devaccelerate/devaccelerate.github.io/wiki)
 - [Caching](https://github.com/devaccelerate/devaccelerate.github.io/wiki/Caching)
 - [Exception Handling](https://github.com/devaccelerate/devaccelerate.github.io/wiki/Exception-Handling)
 - [Logging](https://github.com/devaccelerate/devaccelerate.github.io/wiki/Logging)
-- [Getting Started with DevAccelerate](https://github.com/devaccelerate/devaccelerate.github.io/wiki/Getting-Started-with-DevAccelerate)
+- [Getting Started](https://github.com/devaccelerate/devaccelerate.github.io/wiki/Getting-Started-with-DevAccelerate)
