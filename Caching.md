@@ -5,7 +5,7 @@ In DevAccelerate Core, you create an instance of the **IDaCacheManager** type by
 ## Create a Cache Manager
 Before you can do any caching operations such as adding and retrieving objects from cache, you need to create a cache manager:
 ``` csharp
-var cacheManager = DaApplicationContext.CreateCacheManager();
+var cacheManager = DaCacheManagerFactory.CreateCacheManager();
 ```
 ## Add an Object to Cache
 You call the Add method to add an object to the cache:
