@@ -17,10 +17,11 @@ The best place to load configuration and initialise some global objects in an AS
 At the top of the **Global.asax** file, import the following namespaces:
 ``` csharp
 using Ejyle.DevAccelerate.Core;
-using Ejyle.DevAccelerate.Core.Caching;
 using Ejyle.DevAccelerate.Core.Configuration;
-using Ejyle.DevAccelerate.Core.Exceptions;
-using Ejyle.DevAccelerate.Core.Logging;
+using Ejyle.DevAccelerate.Core.Data.Configuration;
+using Ejyle.DevAccelerate.Core.Caching.Configuration;
+using Ejyle.DevAccelerate.Core.Exceptions.Configuration;
+using Ejyle.DevAccelerate.Core.Logging.Configuration;
 using Ejyle.DevAccelerate.Identity.AspNet.Configuration;
 using Ejyle.DevAccelerate.Mail.Configuration;
 using Ejyle.DevAccelerate.Sms.Configuration;
@@ -29,6 +30,9 @@ In the **Application_Start** method, write the following code:
 ``` csharp
 /* Create default configuration source (web.config / app.config) */
 var configurationSource = new DaDefaultConfigurationSource();
+
+/* Load the DevAccelerate Data configuration */
+DaDataConfigurationManager.InitConfiguration(ConfigurationSource);
 
 /* Load the configuration for DevAccelerate ASP.NET identity */
 DaIdentityConfigurationManager.InitConfiguration(configurationSource);
@@ -105,5 +109,6 @@ Before you can write the actual code for caching, logging, and exception handlin
       <add name="defaultLogManager" type="Ejyle.DevAccelerate.Core.Logging.Msel.MselLogManager, DevAccelerate.Core.Logging.Msel" />
     </providers>
   </daLoggingConfiguration>  
+  <dataConfiguration defaultDatabase="daDbConnection" />
 ```
 In the above configuration, Microsoft Enterprise Library implementation of logging and exception handling is used. For configuring and using Microsoft Enterprise Library implementation for logging and exception handling, please refer the projects [MSEL Logging for DevAccelerate](https://github.com/devaccelerate/core-logging-msel) and [MSEL Exception Handling for DevAccelerate](https://github.com/devaccelerate/core-exception-handling-msel).
