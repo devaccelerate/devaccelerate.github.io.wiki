@@ -7,7 +7,7 @@ try
 }
 catch(Exception ex)
 {
-    var exceptionManager = DaApplicationContext.CreateExceptionManager();
+    var exceptionManager = DaExceptionManagerFactory.CreateExceptionManager();
     exceptionManager.HandleExpcetion(ex);
 }
 ```
