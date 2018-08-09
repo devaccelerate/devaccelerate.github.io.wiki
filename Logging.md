@@ -4,7 +4,7 @@ Logging code in an application can unnecessarily get complicated. However, with 
 using Ejyle.DevAccelerate.Core.Logging;
 ...
 
-var logManager = DaLogManagerFactory. CreateLogManager();
+var logManager = DaLogManagerFactory.CreateLogManager();
 
 var msg = new DaLogMessage()
 {
